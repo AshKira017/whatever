@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VARC Daily</title>
+<style>
+:root{--bg:#0c0c0e;--card:#16161a;--card2:#1e1e23;--border:#2a2a30;--text:#e4e4e7;--muted:#71717a;--accent:#f97316;--green:#22c55e;--red:#ef4444;--yellow:#eab308;--blue:#3b82f6;--font:'Segoe UI',system-ui,-apple-system,sans-serif;--mono:'SF Mono','Cascadia Code','Consolas',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;min-height:100vh;-webkit-tap-highlight-color:transparent}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+
+.screen{display:none}.screen.active{display:flex;flex-direction:column;min-height:100vh}
+
+/* HOME */
+.home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.logo{font-size:2.4rem;font-weight:800;letter-spacing:-1px;margin-bottom:2px}
+.logo span{color:var(--accent)}
+.tagline{color:var(--muted);font-size:.82rem;margin-bottom:8px}
+.bank-stat{font-family:var(--mono);font-size:.7rem;color:var(--muted);background:var(--card);padding:5px 14px;border-radius:20px;margin-bottom:36px;border:1px solid var(--border)}
+.modes{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:32px}
+.mode-btn{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:28px 22px;width:200px;cursor:pointer;transition:all .2s;text-align:center}
+.mode-btn:hover,.mode-btn:active{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 24px rgba(249,115,22,.08)}
+.mode-btn .icon{font-size:1.8rem;margin-bottom:10px}
+.mode-btn h3{font-size:.95rem;font-weight:700;margin-bottom:3px}
+.mode-btn p{font-size:.75rem;color:var(--muted);line-height:1.4}
+.home-footer{color:var(--muted);font-size:.7rem;margin-top:auto;padding:20px}
+
+/* LOADING */
+.loading{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* TEST HEADER */
+.test-header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mode-label{font-family:var(--mono);font-size:.65rem;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;font-weight:600}
+.progress-text{font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+.live-score{font-family:var(--mono);font-size:.9rem;font-weight:700;margin-left:auto}
+.timer{font-family:var(--mono);font-size:1.05rem;font-weight:700;min-width:56px;text-align:right}
+.timer.warn{color:var(--yellow)}.timer.danger{color:var(--red);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.4}}
+
+/* NAV PILLS */
+.q-nav{display:flex;gap:3px;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.pill{width:28px;height:28px;border-radius:5px;font-size:.65rem;font-family:var(--mono);display:flex;align-items:center;justify-content:center;cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--muted);transition:all .12s;font-weight:600}
+.pill:hover{border-color:#555}
+.pill.cur{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.pill.ans{background:#14532d;border-color:#14532d;color:#86efac}
+
+/* QUESTION AREA */
+.q-area{flex:1;padding:16px;max-width:780px;width:100%;margin:0 auto}
+.passage-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:16px;max-height:280px;overflow-y:auto;font-size:.88rem;line-height:1.85;color:#b4b4bc}
+.type-badge{display:inline-block;font-family:var(--mono);font-size:.6rem;text-transform:uppercase;letter-spacing:1.2px;padding:3px 10px;border-radius:4px;margin-bottom:14px;background:#1e293b;color:var(--accent);font-weight:600}
+.q-text{font-size:.95rem;line-height:1.75;margin-bottom:20px;white-space:pre-wrap}
+
+/* OPTIONS */
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{background:var(--card);border:1.5px solid var(--border);border-radius:8px;padding:13px 14px;cursor:pointer;transition:all .12s;display:flex;gap:12px;align-items:flex-start;font-size:.88rem;line-height:1.6;text-align:left;-webkit-user-select:none}
+.opt:hover{border-color:#444;background:var(--card2)}
+.opt.sel{border-color:var(--accent);background:#1c1108}
+.opt-key{font-family:var(--mono);font-size:.7rem;font-weight:700;min-width:24px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;background:var(--border);color:var(--muted);flex-shrink:0}
+.opt.sel .opt-key{background:var(--accent);color:#000}
+.opt-text{flex:1}
+
+/* TITA */
+.tita{background:var(--card);border:1.5px solid var(--border);border-radius:8px;padding:13px 14px;font-size:1.1rem;font-family:var(--mono);color:var(--text);width:100%;max-width:280px;letter-spacing:4px}
+.tita:focus{outline:none;border-color:var(--accent)}
+.tita-hint{font-size:.72rem;color:var(--muted);margin-top:6px}
+
+/* BUTTONS */
+.nav-btns{display:flex;gap:10px;margin-top:24px;justify-content:space-between}
+.btn{padding:10px 22px;border-radius:7px;font-size:.82rem;font-weight:600;cursor:pointer;border:none;transition:all .12s;font-family:var(--font)}
+.btn-p{background:var(--accent);color:#000}.btn-p:hover{background:#fb923c}
+.btn-s{background:var(--card);color:var(--text);border:1px solid var(--border)}.btn-s:hover{border-color:#555}
+.btn-d{background:var(--red);color:#fff}.btn-d:hover{background:#dc2626}
+.btn-c{background:transparent;color:var(--muted);border:1px solid var(--border);font-size:.78rem}
+
+/* REVIEW */
+.review-head{background:var(--card);padding:32px 20px;text-align:center;border-bottom:1px solid var(--border)}
+.review-head h2{font-size:1.3rem;font-weight:700;margin-bottom:6px;color:var(--muted)}
+.final-score{font-family:var(--mono);font-size:3.2rem;font-weight:800}
+.rstats{display:flex;gap:20px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.rstat{text-align:center}.rstat .v{font-family:var(--mono);font-size:1.2rem;font-weight:700}.rstat .l{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.rstat.ok .v{color:var(--green)}.rstat.bad .v{color:var(--red)}.rstat.skip .v{color:var(--muted)}
+
+.rlist{max-width:780px;margin:20px auto;padding:0 16px 40px}
+.ritem{background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;overflow:hidden}
+.ritem-h{padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-user-select:none}
+.ritem-h:hover{background:var(--card2)}
+.ricon{font-size:1rem}.rqn{font-family:var(--mono);font-size:.7rem;color:var(--muted);min-width:28px}
+.rqt{font-size:.82rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtime{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.rdetail{display:none;padding:14px;border-top:1px solid var(--border)}
+.rdetail.open{display:block}
+.rans{font-size:.82rem;margin-bottom:3px}
+.rans .ok{color:var(--green);font-weight:600}.rans .bad{color:var(--red)}
+.rexpl{background:var(--bg);padding:12px;border-radius:6px;font-size:.82rem;color:#a1a1aa;margin-top:10px;line-height:1.75}
+.back-btn{display:block;margin:0 auto 40px;padding:12px 32px}
+
+/* FILTER TABS */
+.filter-tabs{display:flex;gap:6px;padding:12px 16px;max-width:780px;margin:0 auto;flex-wrap:wrap}
+.ftab{font-family:var(--mono);font-size:.7rem;padding:5px 12px;border-radius:20px;cursor:pointer;background:var(--card);border:1px solid var(--border);color:var(--muted);transition:all .12s}
+.ftab:hover{border-color:#555}.ftab.active{border-color:var(--accent);color:var(--accent)}
+
+@media(max-width:500px){.modes{flex-direction:column;align-items:center}.mode-btn{width:100%;max-width:260px}.passage-box{max-height:200px}.pill{width:25px;height:25px;font-size:.6rem}}
+</style>
+</head>
+<body>
+
+<div id="home" class="screen active">
+  <div class="home">
+    <div class="logo">VARC <span>Daily</span></div>
+    <p class="tagline">CAT VARC Practice</p>
+    <div class="bank-stat" id="stat">Loading question bank...</div>
+    <div class="modes">
+      <div class="mode-btn" onclick="start('daily')">
+        <div class="icon">⚡</div>
+        <h3>Daily Test</h3>
+        <p>8 Questions · 15 min<br>1 RC passage + VA mix<br><span style="color:var(--accent)">Same test for everyone today</span></p>
+      </div>
+      <div class="mode-btn" onclick="start('full')">
+        <div class="icon">📋</div>
+        <h3>Full VARC</h3>
+        <p>~24 Questions · 40 min<br>4 RC passages + 8 VA<br><span style="color:var(--muted)">Random each attempt</span></p>
+      </div>
+    </div>
+    <div class="home-footer">Built for CAT 2026 prep</div>
+  </div>
+</div>
+
+<div id="load" class="screen">
+  <div class="loading"><div class="spinner"></div><span style="color:var(--muted);font-size:.85rem">Preparing test...</span></div>
+</div>
+
+<div id="test" class="screen">
+  <div class="test-header">
+    <span class="mode-label" id="ml"></span>
+    <span class="progress-text" id="pg"></span>
+    <span class="live-score" id="ls">+0</span>
+    <span class="timer" id="tm">00:00</span>
+  </div>
+  <div class="q-nav" id="qn"></div>
+  <div class="q-area" id="qa"></div>
+</div>
+
+<div id="review" class="screen">
+  <div class="review-head">
+    <h2>Test Complete</h2>
+    <div class="final-score" id="fs"></div>
+    <div class="rstats" id="rs"></div>
+  </div>
+  <div class="filter-tabs" id="ftabs"></div>
+  <div class="rlist" id="rl"></div>
+  <button class="btn btn-p back-btn" onclick="show('home')">← Back to Home</button>
+</div>
+
+<script>
+let B=null,T=null,CI=0,A={},TI=null,TL=0,QS={},QT={};
+const TYPE_LABELS={rc:'Reading Comprehension',summary:'Summary',para_jumble:'Para Jumble',odd_one_out:'Odd One Out',para_completion:'Para Completion',sentence_correction:'Sentence Correction',fill_in_blanks:'Fill in Blanks',critical_reasoning:'Critical Reasoning'};
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function esc(s){if(!s)return'';return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/\n/g,'<br>')}
+
+// LOAD BANK
+fetch('question_bank.json').then(r=>r.json()).then(d=>{
+  B=d;
+  const rc=B.rc_passages.reduce((s,p)=>s+p.questions.length,0);
+  document.getElementById('stat').textContent=`${B.rc_passages.length} passages · ${rc+B.va_questions.length} questions`;
+}).catch(e=>{document.getElementById('stat').textContent='Error loading questions';console.error(e)});
+
+// SEEDED RANDOM
+function seededRng(seed){let h=0;for(let i=0;i<seed.length;i++){h=((h<<5)-h)+seed.charCodeAt(i);h|=0}return function(){h^=h<<13;h^=h>>17;h^=h<<5;return(h>>>0)/4294967296}}
+
+function shuffle(arr,rng){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*((i)+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function pickQuestions(mode){
+  const today=new Date().toISOString().slice(0,10);
+  const rng=mode==='daily'?seededRng(today+'varc'):seededRng(Math.random().toString());
+  let qs=[];
+
+  if(mode==='daily'){
+    const p=B.rc_passages[Math.floor(rng()*B.rc_passages.length)];
+    p.questions.forEach(q=>qs.push({...q,type:'rc',passage:p.passage,pid:p.id,src:p.source,tita:!q.options||Object.keys(q.options).length===0}));
+    const vaPool=shuffle(B.va_questions.filter(q=>q.options&&Object.keys(q.options).length>0),rng);
+    const need=8-qs.length;
+    for(let i=0;i<Math.min(need,vaPool.length);i++){
+      const q=vaPool[i];
+      qs.push({...q,passage:null,pid:null,src:q.source,tita:!q.options||Object.keys(q.options).length===0});
+    }
+  } else {
+    const passages=shuffle([...B.rc_passages],rng).slice(0,4);
+    passages.forEach(p=>{
+      p.questions.forEach(q=>qs.push({...q,type:'rc',passage:p.passage,pid:p.id,src:p.source,tita:!q.options||Object.keys(q.options).length===0}));
+    });
+    const vaPool=shuffle([...B.va_questions],rng);
+    let vc=0;
+    for(const q of vaPool){
+      if(vc>=8)break;
+      qs.push({...q,passage:null,pid:null,src:q.source,tita:!q.options||Object.keys(q.options).length===0});
+      vc++;
+    }
+  }
+  return qs;
+}
+
+// START
+function start(mode){
+  if(!B){alert('Questions still loading...');return}
+  show('load');
+  setTimeout(()=>{
+    const qs=pickQuestions(mode);
+    T={mode,qs,timer:mode==='daily'?15:40};
+    CI=0;A={};QS={};QT={};
+    TL=T.timer*60;
+    document.getElementById('ml').textContent=mode==='daily'?'⚡ DAILY':'📋 FULL VARC';
+    show('test');buildNav();render();startTimer();trackQ(0);
+  },300);
+}
+
+// TIMER
+function startTimer(){clearInterval(TI);updTimer();TI=setInterval(()=>{TL--;updTimer();if(TL<=0){clearInterval(TI);submit()}},1000)}
+function updTimer(){const m=Math.floor(TL/60),s=TL%60;const el=document.getElementById('tm');el.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;el.className='timer'+(TL<=120?' danger':TL<=300?' warn':'')}
+
+// TIME TRACKING
+function trackQ(i){QS[i]=Date.now()}
+function saveQ(i){if(QS[i]){QT[i]=(QT[i]||0)+(Date.now()-QS[i]);delete QS[i]}}
+
+// NAV
+function buildNav(){const n=document.getElementById('qn');n.innerHTML='';T.qs.forEach((_,i)=>{const d=document.createElement('div');d.className='pill'+(i===CI?' cur':'')+(A[i]!==undefined?' ans':'');d.textContent=i+1;d.onclick=()=>goQ(i);n.appendChild(d)})}
+function updNav(){document.querySelectorAll('.pill').forEach((p,i)=>{p.className='pill'+(i===CI?' cur':'')+(A[i]!==undefined?' ans':'')})}
+
+// RENDER
+function render(){
+  const q=T.qs[CI],area=document.getElementById('qa');
+  let h='';
+  if(q.passage)h+=`<div class="passage-box">${esc(q.passage)}</div>`;
+  h+=`<div class="type-badge">${TYPE_LABELS[q.type]||q.type}</div>`;
+  h+=`<div class="q-text">${esc(q.question)}</div>`;
+
+  if(q.tita||!q.options||Object.keys(q.options).length===0){
+    h+=`<input class="tita" id="ti" type="text" placeholder="Type answer..." value="${esc(A[CI]||'')}" oninput="onTita(this.value)" maxlength="10" autocomplete="off">`;
+    h+=`<div class="tita-hint">TITA · No negative marking</div>`;
+  } else {
+    h+='<div class="opts">';
+    for(const k of Object.keys(q.options).sort()){
+      h+=`<div class="opt${A[CI]===k?' sel':''}" onclick="sel('${k}')"><div class="opt-key">${k}</div><div class="opt-text">${esc(q.options[k])}</div></div>`;
+    }
+    h+='</div>';
+  }
+  if(A[CI]!==undefined)h+=`<button class="btn btn-c" style="margin-top:14px" onclick="clr()">Clear Answer</button>`;
+  h+='<div class="nav-btns">';
+  h+=CI>0?`<button class="btn btn-s" onclick="prev()">← Prev</button>`:'<div></div>';
+  h+=CI<T.qs.length-1?`<button class="btn btn-p" onclick="next()">Next →</button>`:`<button class="btn btn-d" onclick="confirmSub()">Submit</button>`;
+  h+='</div>';
+  area.innerHTML=h;
+  document.getElementById('pg').textContent=`${Object.keys(A).length}/${T.qs.length}`;
+  updScore();
+}
+
+function sel(k){if(A[CI]===k)return;A[CI]=k;render();updNav()}
+function onTita(v){if(v.trim())A[CI]=v.trim();else delete A[CI];updNav();updScore()}
+function clr(){delete A[CI];render();updNav();updScore()}
+function next(){saveQ(CI);CI=Math.min(CI+1,T.qs.length-1);trackQ(CI);render();updNav()}
+function prev(){saveQ(CI);CI=Math.max(CI-1,0);trackQ(CI);render();updNav()}
+function goQ(i){saveQ(CI);CI=i;trackQ(CI);render();updNav()}
+
+function updScore(){
+  let s=0;
+  for(const[i,ans]of Object.entries(A)){
+    const q=T.qs[parseInt(i)];
+    if(ans===q.answer)s+=3;
+    else if(!q.tita)s-=1;
+  }
+  const el=document.getElementById('ls');
+  el.textContent=(s>=0?'+':'')+s;
+  el.style.color=s>=0?'var(--green)':'var(--red)';
+}
+
+// SUBMIT
+function confirmSub(){
+  const un=T.qs.length-Object.keys(A).length;
+  const msg=un>0?`${un} unanswered. Submit anyway?`:'Submit test?';
+  if(confirm(msg))submit();
+}
+function submit(){saveQ(CI);clearInterval(TI);showReview()}
+
+// REVIEW
+function showReview(){
+  let score=0,correct=0,wrong=0,skipped=0,wasted=0;
+  const results=T.qs.map((q,i)=>{
+    const ua=A[i],ca=q.answer,t=QT[i]||0;
+    let st,sc;
+    if(ua===undefined){st='skip';sc=0;skipped++}
+    else if(ua===ca){st='ok';sc=3;correct++;score+=3}
+    else{st='bad';sc=q.tita?0:-1;wrong++;if(!q.tita){score-=1;wasted++}}
+    return{q,ua,ca,expl:q.explanation||'',t,st,sc,i};
+  });
+
+  document.getElementById('fs').textContent=(score>=0?'+':'')+score;
+  document.getElementById('fs').style.color=score>=0?'var(--green)':'var(--red)';
+  const acc=correct+wrong>0?Math.round(correct/(correct+wrong)*100):0;
+  document.getElementById('rs').innerHTML=`
+    <div class="rstat ok"><div class="v">${correct}</div><div class="l">Correct</div></div>
+    <div class="rstat bad"><div class="v">${wrong}</div><div class="l">Wrong</div></div>
+    <div class="rstat skip"><div class="v">${skipped}</div><div class="l">Skipped</div></div>
+    <div class="rstat"><div class="v">${acc}%</div><div class="l">Accuracy</div></div>
+    <div class="rstat bad"><div class="v">−${wasted}</div><div class="l">Marks Wasted</div></div>`;
+
+  // Filter tabs
+  document.getElementById('ftabs').innerHTML=`
+    <div class="ftab active" onclick="filterR('all',this)">All (${results.length})</div>
+    <div class="ftab" onclick="filterR('ok',this)">✅ Correct (${correct})</div>
+    <div class="ftab" onclick="filterR('bad',this)">❌ Wrong (${wrong})</div>
+    <div class="ftab" onclick="filterR('skip',this)">⏭ Skipped (${skipped})</div>`;
+
+  window._results=results;
+  renderReview(results);
+  show('review');
+}
+
+function renderReview(results){
+  document.getElementById('rl').innerHTML=results.map(r=>{
+    const ic=r.st==='ok'?'✅':r.st==='bad'?'❌':'⏭️';
+    const ts=Math.round(r.t/1000);
+    const qt=r.q.question.substring(0,70)+(r.q.question.length>70?'...':'');
+    return`<div class="ritem"><div class="ritem-h" onclick="this.nextElementSibling.classList.toggle('open')">
+      <span class="ricon">${ic}</span><span class="rqn">Q${r.i+1}</span>
+      <span class="rqt">${esc(qt)}</span><span class="rtime">${ts}s</span>
+    </div><div class="rdetail">
+      <div class="rans">Your answer: <span class="${r.st==='ok'?'ok':'bad'}">${r.ua||'—'}</span></div>
+      <div class="rans">Correct: <span class="ok">${r.ca}</span></div>
+      ${r.expl?`<div class="rexpl">${esc(r.expl)}</div>`:''}
+    </div></div>`;
+  }).join('');
+}
+
+function filterR(f,el){
+  document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderReview(f==='all'?window._results:window._results.filter(r=>r.st===f));
+}
+</script>
+</body>
+</html>
